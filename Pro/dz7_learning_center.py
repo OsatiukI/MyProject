@@ -190,3 +190,94 @@ class StudyPlan(Prototype):
 
     def __str__(self):
         return f"Учебный план: {self.name}, предметов: {len(self.subjects)}"
+
+
+
+def test_validation():
+    print("\n--- Тестирование валидации ---")
+    try:
+        student = Student(
+            "Иван", "Иванов", 20, "ivan@gmail.com",
+            "Python-1", ["Python", "SQL"], 90
+        )
+        print("Студент создан:", student)
+    except ValidationError as error:
+        print("Ошибка:", error)
+
+    try:
+        Person("Иван", "Иванов", 150, "ivan@gmail.com")
+    except ValidationError as error:
+        print("Проверка возраста:", error)
+    try:
+        Person("Иван", "Иванов", 20, "wrong-email")
+    except ValidationError as error:
+        print("Проверка email:", error)
+    try:
+        Student(
+            "Петр", "Петров", 22, "petr@gmail.com",
+            "Python-2", ["Python"], 120
+        )
+    except ValidationError as error:
+        print("Проверка среднего балла:", error)
+    try:
+        Teacher(
+            "Анна", "Сидорова", 30, "anna@gmail.com",
+            "Python", 5, -100
+        )
+    except ValidationError as error:
+        print("Проверка почасовой ставки:", error)
+
+
+def test_comparison():
+    print("\n--- Тестирование сравнения ---")
+    student1 = Student(
+        "Иван", "Иванов", 20, "ivan@gmail.com",
+        "Python-1", ["Python"], 90
+    )
+    student2 = Student(
+        "Петр", "Петров", 21, "petr@gmail.com",
+        "Python-2", ["Python"], 75
+    )
+    print("Студент 1 лучше студента 2:", student1 > student2)
+    teacher1 = Teacher(
+        "Анна", "Сидорова", 30, "anna@gmail.com",
+        "Python", 5, 500
+    )
+    teacher2 = Teacher(
+        "Олег", "Иванов", 35, "oleg@gmail.com",
+        "Java", 10, 700
+    )
+    print("Опыт второго преподавателя больше:", teacher2 > teacher1)
+
+
+def test_prototype():
+    print("\n--- Тестирование Prototype ---")
+    group = LearningGroup("Python-1", ["Иван", "Петр"])
+    group_copy = group.clone()
+    group_copy.students.append("Анна")
+    print("Оригинальная группа:", group.students)
+    print("Копия группы:", group_copy.students)
+    course = CourseTemplate(
+        "Python",
+        ["Основы", "ООП"],
+        ["Книга", "Видео"]
+    )
+    course_copy = course.clone()
+    course_copy.topics.append("Декораторы")
+    print("Темы оригинала:", course.topics)
+    print("Темы копии:", course_copy.topics)
+    plan = StudyPlan(
+        "Python-разработчик",
+        ["Python", "SQL"],
+        {"Python": 40, "SQL": 20}
+    )
+    plan_copy = plan.clone()
+    plan_copy.hours["Python"] = 100
+    print("Часы оригинала:", plan.hours)
+    print("Часы копии:", plan_copy.hours)
+
+
+if __name__ == "__main__":
+    test_validation()
+    test_comparison()
+    test_prototype()
